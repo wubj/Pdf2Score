@@ -59,14 +59,16 @@ final class WorkerRunner: @unchecked Sendable {
 
     /// Starts the worker and returns a stream that finishes when it exits.
     func start(
-        jobs: [(id: String, url: URL)],
+        jobs: [(id: String, name: String, urls: [URL])],
         options: [String: Any]
     ) throws -> AsyncStream<Output> {
         guard PythonEnvironment.isInstalled else { throw RunnerError.notInstalled }
         guard let script = PythonEnvironment.workerScript else { throw RunnerError.missingScript }
 
         let spec: [String: Any] = [
-            "jobs": jobs.map { ["id": $0.id, "pdf": $0.url.path] },
+            "jobs": jobs.map {
+                ["id": $0.id, "name": $0.name, "inputs": $0.urls.map(\.path)]
+            },
             "options": options,
         ]
         let specData = try JSONSerialization.data(withJSONObject: spec)

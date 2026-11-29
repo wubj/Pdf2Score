@@ -112,7 +112,7 @@ final class AppSettings {
         Bundle.main.preferredLocalizations.first?.hasPrefix("zh") == true ? "zh-Hant" : "en"
     }
 
-    /// Effective output directory, or nil to mean "next to each source PDF".
+    /// Effective output directory, or nil to mean "next to each original file".
     var effectiveOutputDirectory: URL? {
         outputLocation == .customFolder ? customOutputFolder : nil
     }

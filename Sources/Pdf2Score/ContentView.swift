@@ -60,9 +60,9 @@ private struct DropPlaceholder: View {
             Image(systemName: "music.note.list")
                 .font(.system(size: 52, weight: .thin))
                 .foregroundStyle(.secondary)
-            Text("Drop PDF scores here")
+            Text("Drop scores here")
                 .font(.title2)
-            Text("Drag in as many files as you like, or a whole folder. Each PDF produces one MXL.")
+            Text("Drag in PDFs or images, or a whole folder. The images in one folder become one score.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -235,7 +235,7 @@ private struct StatusBar: View {
         if let folder = model.settings.effectiveOutputDirectory {
             return String(format: String(localized: "Saving to %@"), folder.lastPathComponent)
         }
-        return String(localized: "Saving next to each PDF")
+        return String(localized: "Saving next to each original")
     }
 }
 
@@ -249,7 +249,7 @@ private struct Toolbar: ToolbarContent {
             Button {
                 model.chooseFiles()
             } label: {
-                Label("Add PDFs", systemImage: "plus")
+                Label("Add Files", systemImage: "plus")
             }
             .disabled(model.isRunning)
 

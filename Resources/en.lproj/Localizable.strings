@@ -3,15 +3,15 @@
    key name. See zh-Hant.lproj for the Chinese translation. */
 
 /* Window: queue and toolbar */
-"Add PDFs…" = "Add PDFs…";
-"Add PDFs" = "Add PDFs";
+"Add Files…" = "Add Files…";
+"Add Files" = "Add Files";
 "Convert" = "Convert";
 "Stop" = "Stop";
 "More" = "More";
 "Recognition engine" = "Recognition engine";
 "The two engines are good at different things: homr copes better with photographed or soft-focus scans, Audiveris is steadier on clean engraving. When a result comes out badly, try the other one." = "The two engines are good at different things: homr copes better with photographed or soft-focus scans, Audiveris is steadier on clean engraving. When a result comes out badly, try the other one.";
-"Drop PDF scores here" = "Drop PDF scores here";
-"Drag in as many files as you like, or a whole folder. Each PDF produces one MXL." = "Drag in as many files as you like, or a whole folder. Each PDF produces one MXL.";
+"Drop scores here" = "Drop scores here";
+"Drag in PDFs or images, or a whole folder. The images in one folder become one score." = "Drag in PDFs or images, or a whole folder. The images in one folder become one score.";
 "Choose Files…" = "Choose Files…";
 "Show in Finder" = "Show in Finder";
 "Open in MuseScore" = "Open in MuseScore";
@@ -22,13 +22,13 @@
 "Processing log" = "Processing log";
 "Processing log (%@)" = "Processing log (%@)";
 "Change…" = "Change…";
-"Saving next to each PDF" = "Saving next to each PDF";
+"Saving next to each original" = "Saving next to each original";
 "Saving to %@" = "Saving to %@";
 
 /* Queue status */
 "Waiting" = "Waiting";
 "Starting the recognition engine… (the first run after installing can take several minutes)" = "Starting the recognition engine… (the first run after installing can take several minutes)";
-"Reading PDF…" = "Reading PDF…";
+"Reading pages…" = "Reading pages…";
 "Page %d of %d" = "Page %d of %d";
 "Done" = "Done";
 "Done, with warnings" = "Done, with warnings";
@@ -48,13 +48,13 @@
 /* Open and save panels */
 "Add" = "Add";
 "Choose" = "Choose";
-"Choose the PDF scores to convert — a whole folder works too" = "Choose the PDF scores to convert — a whole folder works too";
+"Choose the scores to convert — a whole folder works too" = "Choose the scores to convert — a whole folder works too";
 "Choose where the converted files should go" = "Choose where the converted files should go";
 
 /* Settings */
 "Output" = "Output";
 "Location" = "Location";
-"Next to the source PDF" = "Next to the source PDF";
+"Next to the original file" = "Next to the original file";
 "A folder I choose" = "A folder I choose";
 "Nothing chosen yet" = "Nothing chosen yet";
 "Choose…" = "Choose…";
@@ -62,8 +62,8 @@
 "Usually the .mxl is all you need; the .musicxml is for reading the score in a text editor or putting it under version control." = "Usually the .mxl is all you need; the .musicxml is for reading the score in a text editor or putting it under version control.";
 "Reveal in Finder when finished" = "Reveal in Finder when finished";
 "Recognition" = "Recognition";
-"Merge multi-page PDFs into one file" = "Merge multi-page PDFs into one file";
-"Pages that disagree on their part layout are written out separately instead. Audiveris handles multi-page scores itself and ignores this setting." = "Pages that disagree on their part layout are written out separately instead. Audiveris handles multi-page scores itself and ignores this setting.";
+"Merge multi-page scores into one file" = "Merge multi-page scores into one file";
+"Pages that disagree on their part layout are written out separately instead. This also decides whether a folder of images becomes one score or one each. Audiveris handles multi-page PDFs itself." = "Pages that disagree on their part layout are written out separately instead. This also decides whether a folder of images becomes one score or one each. Audiveris handles multi-page PDFs itself.";
 "Rendering resolution (homr only)" = "Rendering resolution (homr only)";
 "200 dpi (faster)" = "200 dpi (faster)";
 "300 dpi (recommended)" = "300 dpi (recommended)";

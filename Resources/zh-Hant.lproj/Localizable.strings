@@ -2,15 +2,15 @@
    看到的也是繁體介面（見 README 的說明）。 */
 
 /* 視窗：佇列與工具列 */
-"Add PDFs…" = "加入 PDF…";
-"Add PDFs" = "加入 PDF";
+"Add Files…" = "加入檔案…";
+"Add Files" = "加入檔案";
 "Convert" = "開始轉換";
 "Stop" = "停止";
 "More" = "更多";
 "Recognition engine" = "辨識引擎";
 "The two engines are good at different things: homr copes better with photographed or soft-focus scans, Audiveris is steadier on clean engraving. When a result comes out badly, try the other one." = "兩個辨識引擎的強項不同：homr 對拍照或掃描較模糊的譜比較有辦法，Audiveris 對乾淨的印刷譜較穩。轉出來不理想時換另一個再試。";
-"Drop PDF scores here" = "把 PDF 樂譜拖進來";
-"Drag in as many files as you like, or a whole folder. Each PDF produces one MXL." = "可以一次拖入多個檔案或整個資料夾，每份 PDF 會產生一個 MXL。";
+"Drop scores here" = "把樂譜拖進來";
+"Drag in PDFs or images, or a whole folder. The images in one folder become one score." = "可以拖入 PDF 或圖片，也可以拖整個資料夾。同一個資料夾裡的圖片會合併成一份樂譜。";
 "Choose Files…" = "選擇檔案…";
 "Show in Finder" = "在 Finder 中顯示";
 "Open in MuseScore" = "用 MuseScore 開啟";
@@ -21,13 +21,13 @@
 "Processing log" = "處理紀錄";
 "Processing log (%@)" = "處理紀錄（%@）";
 "Change…" = "變更…";
-"Saving next to each PDF" = "輸出到 PDF 所在資料夾";
+"Saving next to each original" = "輸出到原始檔所在資料夾";
 "Saving to %@" = "輸出到 %@";
 
 /* 佇列狀態 */
 "Waiting" = "等待中";
 "Starting the recognition engine… (the first run after installing can take several minutes)" = "啟動辨識引擎…（安裝後第一次可能要好幾分鐘）";
-"Reading PDF…" = "讀取 PDF…";
+"Reading pages…" = "讀取頁面…";
 "Page %d of %d" = "辨識第 %d / %d 頁";
 "Done" = "完成";
 "Done, with warnings" = "完成（有警告）";
@@ -47,13 +47,13 @@
 /* 開啟與儲存面板 */
 "Add" = "加入";
 "Choose" = "選擇";
-"Choose the PDF scores to convert — a whole folder works too" = "選擇要轉換的 PDF 樂譜（也可以選整個資料夾）";
+"Choose the scores to convert — a whole folder works too" = "選擇要轉換的樂譜（也可以選整個資料夾）";
 "Choose where the converted files should go" = "選擇轉檔結果的存放資料夾";
 
 /* 設定 */
 "Output" = "輸出";
 "Location" = "存放位置";
-"Next to the source PDF" = "與來源 PDF 同資料夾";
+"Next to the original file" = "與原始檔同資料夾";
 "A folder I choose" = "指定資料夾";
 "Nothing chosen yet" = "尚未選擇";
 "Choose…" = "選擇…";
@@ -61,8 +61,8 @@
 "Usually the .mxl is all you need; the .musicxml is for reading the score in a text editor or putting it under version control." = "平常只需要 .mxl；要用文字編輯器或版本控管看樂譜內容時才需要 .musicxml。";
 "Reveal in Finder when finished" = "轉檔完成後在 Finder 中顯示";
 "Recognition" = "辨識";
-"Merge multi-page PDFs into one file" = "把多頁 PDF 合併成單一檔案";
-"Pages that disagree on their part layout are written out separately instead. Audiveris handles multi-page scores itself and ignores this setting." = "各頁的聲部結構不一致時會自動改為分頁輸出。Audiveris 自己就會處理多頁，不受這個設定影響。";
+"Merge multi-page scores into one file" = "把多頁樂譜合併成單一檔案";
+"Pages that disagree on their part layout are written out separately instead. This also decides whether a folder of images becomes one score or one each. Audiveris handles multi-page PDFs itself." = "各頁的聲部結構不一致時會自動改為分頁輸出。這個設定也決定資料夾裡的圖片要合併成一份還是各自一份。多頁 PDF 由 Audiveris 自己處理。";
 "Rendering resolution (homr only)" = "算圖解析度（只影響 homr）";
 "200 dpi (faster)" = "200 dpi（較快）";
 "300 dpi (recommended)" = "300 dpi（建議）";

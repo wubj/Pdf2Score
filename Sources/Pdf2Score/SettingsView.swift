@@ -9,7 +9,7 @@ struct SettingsView: View {
         Form {
             Section("Output") {
                 Picker("Location", selection: $settings.outputLocation) {
-                    Text("Next to the source PDF").tag(AppSettings.OutputLocation.besideSource)
+                    Text("Next to the original file").tag(AppSettings.OutputLocation.besideSource)
                     Text("A folder I choose").tag(AppSettings.OutputLocation.customFolder)
                 }
                 .pickerStyle(.radioGroup)
@@ -39,8 +39,8 @@ struct SettingsView: View {
             }
 
             Section("Recognition") {
-                Toggle("Merge multi-page PDFs into one file", isOn: $settings.mergePages)
-                Text("Pages that disagree on their part layout are written out separately instead. Audiveris handles multi-page scores itself and ignores this setting.")
+                Toggle("Merge multi-page scores into one file", isOn: $settings.mergePages)
+                Text("Pages that disagree on their part layout are written out separately instead. This also decides whether a folder of images becomes one score or one each. Audiveris handles multi-page PDFs itself.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 

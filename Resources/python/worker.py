@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Batch OMR worker: PDF sheet music -> MusicXML, driven by the Pdf2Score app.
+"""Batch OMR worker: sheet music -> MusicXML, driven by the Pdf2Score app.
 
 Reads one JSON job spec from stdin, streams NDJSON progress events, and writes
 the resulting .musicxml (and optionally .mxl) files.
@@ -8,7 +8,7 @@ Why a single long-lived worker for the whole batch: homr loads ~130 MB of ONNX
 models, so paying that cost once and reusing it across every page of every file
 is dramatically faster than spawning a process per file.
 
-    {"jobs":    [{"id": "A1", "pdf": "/path/to/score.pdf"}],
+    {"jobs":    [{"id": "A1", "inputs": ["/path/to/score.pdf"]}],
      "options": {"engine": "homr", "audiverisPath": null, "language": "en",
                  "outputDir": null, "dpi": 300, "merge": true, "keepMusicXml": false,
                  "coremlEncoder": false, "keepPreviews": false,
@@ -21,6 +21,11 @@ Two recognition engines are available and they fail in different ways, so
     audiveris  a separate Java application, reads the PDF itself and writes
                the .mxl directly, so the page splitting and merging below are
                skipped entirely for that path
+
+A job carries a list because several images can form one score: the app groups
+the images in a folder into a single job, and they are then treated exactly as
+the pages of one PDF would be. A job is either one PDF or a run of images,
+never a mixture.
 
 Events (one JSON object per line on the event channel):
     {"event":"starting"}   emitted before the heavy imports, which on a cold
@@ -85,6 +90,7 @@ os.environ.setdefault("HOMR_COREML_MODEL_CACHE_DIR", _COREML_CACHE)
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import pypdfium2 as pdfium  # noqa: E402
+from PIL import Image  # noqa: E402
 
 from homr.autocrop import autocrop  # noqa: E402
 from homr.main import ProcessingConfig, process_image  # noqa: E402
@@ -116,7 +122,8 @@ from mxl import write_mxl  # noqa: E402
 # developer-facing and stays in English.
 _MESSAGES = {
     "en": {
-        "no_pages": "The PDF has no pages",
+        "no_pages": "There are no pages to read",
+        "unreadable_image": "{name} could not be read as an image",
         "all_failed": "Every page failed — this may not be sheet music, or the scan is too poor",
         "merge_failed": "Could not merge the pages, so they were written out separately: {detail}",
         "pages_skipped": "{count} page(s) failed and were skipped",
@@ -126,7 +133,8 @@ _MESSAGES = {
         "no_score": " — no score was produced",
     },
     "zh-Hant": {
-        "no_pages": "PDF 沒有任何頁面",
+        "no_pages": "沒有可以辨識的頁面",
+        "unreadable_image": "{name} 無法當成圖片讀取",
         "all_failed": "所有頁面都辨識失敗（可能不是樂譜，或掃描品質太低）",
         "merge_failed": "無法合併分頁，已改為分頁輸出：{detail}",
         "pages_skipped": "有 {count} 頁辨識失敗，已略過",
@@ -149,21 +157,55 @@ def log(*parts: Any) -> None:
     print(*parts, file=sys.stderr, flush=True)
 
 
-def render_pages(pdf_path: str, out_dir: str, dpi: int) -> list[str]:
-    """Render every page to an autocropped PNG, returning the paths in order."""
+IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"})
+
+
+def is_image(path: str) -> bool:
+    return os.path.splitext(path)[1].lower() in IMAGE_SUFFIXES
+
+
+def _read_image(path: str) -> "np.ndarray":
+    """cv2.imread goes through C file APIs that mishandle some non-ASCII
+    paths; scores here routinely have Chinese or Japanese names, so the bytes
+    are read in Python and decoded in memory instead."""
+    with open(path, "rb") as handle:
+        data = np.frombuffer(handle.read(), dtype=np.uint8)
+    image = cv2.imdecode(data, cv2.IMREAD_COLOR)
+    if image is None:
+        raise ValueError(text("unreadable_image", name=os.path.basename(path)))
+    return image
+
+
+def prepare_pages(inputs: list[str], out_dir: str, dpi: int) -> list[str]:
+    """One autocropped PNG per page, whatever the inputs were.
+
+    Images are copied here rather than used where they lie: homr writes its
+    .musicxml next to the file it was given, which would litter the user's
+    own folder, and autocrop has to write somewhere regardless.
+    """
     scale = dpi / 72.0
-    paths = []
-    pdf = pdfium.PdfDocument(pdf_path)
-    try:
-        for index, page in enumerate(pdf):
-            bitmap = page.render(scale=scale)
-            rgb = np.array(bitmap.to_pil().convert("RGB"))
-            bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
-            path = os.path.join(out_dir, f"page_{index + 1:03d}.png")
-            cv2.imwrite(path, autocrop(bgr))
+    paths: list[str] = []
+
+    def page_path() -> str:
+        return os.path.join(out_dir, f"page_{len(paths) + 1:03d}.png")
+
+    for source in inputs:
+        if is_image(source):
+            path = page_path()
+            cv2.imwrite(path, autocrop(_read_image(source)))
             paths.append(path)
-    finally:
-        pdf.close()
+            continue
+        pdf = pdfium.PdfDocument(source)
+        try:
+            for page in pdf:
+                bitmap = page.render(scale=scale)
+                rgb = np.array(bitmap.to_pil().convert("RGB"))
+                bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+                path = page_path()
+                cv2.imwrite(path, autocrop(bgr))
+                paths.append(path)
+        finally:
+            pdf.close()
     return paths
 
 
@@ -208,19 +250,22 @@ def process_job(
     xml_args: XmlGeneratorArguments,
 ) -> None:
     job_id = job["id"]
-    pdf_path = job["pdf"]
-    stem = os.path.splitext(os.path.basename(pdf_path))[0]
-    out_dir = options.get("outputDir") or os.path.dirname(os.path.abspath(pdf_path))
+    inputs = job["inputs"]
+    first = inputs[0]
+    # The app names a group of images after the folder holding them; a single
+    # file is named after itself.
+    stem = job.get("name") or os.path.splitext(os.path.basename(first))[0]
+    out_dir = options.get("outputDir") or os.path.dirname(os.path.abspath(first))
     os.makedirs(out_dir, exist_ok=True)
 
     if options.get("engine") == "audiveris":
-        process_job_audiveris(job_id, pdf_path, stem, out_dir, options)
+        process_job_audiveris(job_id, inputs, stem, out_dir, options)
         return
 
     work_dir = tempfile.mkdtemp(prefix="pdf2score-")
     try:
-        page_images = render_pages(pdf_path, work_dir, int(options.get("dpi", 300)))
-        emit(event="file_start", id=job_id, name=os.path.basename(pdf_path), pages=len(page_images))
+        page_images = prepare_pages(inputs, work_dir, int(options.get("dpi", 300)))
+        emit(event="file_start", id=job_id, name=stem, pages=len(page_images))
         if not page_images:
             raise ValueError(text("no_pages"))
 
@@ -285,25 +330,33 @@ _STUB_DONE = re.compile(r"End of Stub#(\d+)")
 
 
 def process_job_audiveris(
-    job_id: str, pdf_path: str, stem: str, out_dir: str, options: dict[str, Any]
+    job_id: str, inputs: list[str], stem: str, out_dir: str, options: dict[str, Any]
 ) -> None:
-    """Hand the whole PDF to Audiveris and collect the .mxl it writes.
+    """Hand the score to Audiveris and collect the .mxl it writes.
 
     Audiveris reads PDFs itself and treats a multi-page file as one book, so
     there is nothing here to split or merge. It also drops a .omr project file
     and a .log beside its output, which is why it is pointed at a temp folder
     and only the .mxl is moved into place.
+
+    Handed several images at once it makes a separate book of each and exports
+    one .mxl per image, so a run of images is bound into a PDF first and the
+    merging is left to Audiveris, exactly as for a PDF the user supplied.
     """
     launcher = options.get("audiverisPath")
     if not launcher or not os.path.exists(launcher):
         raise ValueError(text("audiveris_missing"))
 
-    page_count = count_pdf_pages(pdf_path)
-    emit(event="file_start", id=job_id, name=os.path.basename(pdf_path), pages=page_count)
+    page_count = count_pages(inputs)
+    emit(event="file_start", id=job_id, name=stem, pages=page_count)
 
     work_dir = tempfile.mkdtemp(prefix="pdf2score-aud-")
     try:
-        command = [launcher, "-batch", "-export", "-output", work_dir, "--", pdf_path]
+        source = inputs[0]
+        if is_image(source):
+            source = os.path.join(work_dir, stem + ".pdf")
+            bind_images_to_pdf(inputs, source)
+        command = [launcher, "-batch", "-export", "-output", work_dir, "--", source]
         log("running " + " ".join(command))
         started = time.time()
         process = subprocess.Popen(
@@ -340,12 +393,28 @@ def process_job_audiveris(
         _rmtree(work_dir)
 
 
-def count_pdf_pages(pdf_path: str) -> int:
-    pdf = pdfium.PdfDocument(pdf_path)
+def count_pages(inputs: list[str]) -> int:
+    total = 0
+    for source in inputs:
+        if is_image(source):
+            total += 1
+            continue
+        pdf = pdfium.PdfDocument(source)
+        try:
+            total += len(pdf)
+        finally:
+            pdf.close()
+    return total
+
+
+def bind_images_to_pdf(images: list[str], out_path: str) -> None:
+    """Wrap images in a PDF so Audiveris sees one book instead of several."""
+    pages = [Image.open(path).convert("RGB") for path in images]
     try:
-        return len(pdf)
+        pages[0].save(out_path, "PDF", save_all=True, append_images=pages[1:], resolution=300)
     finally:
-        pdf.close()
+        for page in pages:
+            page.close()
 
 
 def extract_musicxml(mxl_path: str) -> str:

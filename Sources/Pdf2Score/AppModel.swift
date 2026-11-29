@@ -68,18 +68,19 @@ final class AppModel {
 
     // MARK: - Queue management
 
-    /// Accepts PDFs and folders (scanned recursively), skipping duplicates.
+    /// Accepts PDFs, images and folders (scanned recursively), skipping files
+    /// already queued.
     func add(urls: [URL]) {
-        let existing = Set(jobs.map(\.url.standardizedFileURL))
-        var added: [URL] = []
+        var seen = Set(jobs.flatMap(\.urls).map(\.standardizedFileURL))
+        var added: [Job] = []
         for url in urls {
-            for pdf in Self.expandToPDFs(url) where !existing.contains(pdf.standardizedFileURL) {
-                if !added.contains(pdf.standardizedFileURL) {
-                    added.append(pdf.standardizedFileURL)
-                }
+            for group in Self.expandToGroups(url, mergeImages: settings.mergePages) {
+                let fresh = group.urls.filter { seen.insert($0.standardizedFileURL).inserted }
+                guard !fresh.isEmpty else { continue }
+                added.append(Job(urls: fresh, name: group.name))
             }
         }
-        jobs.append(contentsOf: added.map(Job.init(url:)))
+        jobs.append(contentsOf: added)
         if selectedJobID == nil { selectedJobID = jobs.first?.id }
         if !added.isEmpty { scheduleAutoStart() }
     }
@@ -131,22 +132,64 @@ final class AppModel {
         }
     }
 
-    private static func expandToPDFs(_ url: URL) -> [URL] {
+    /// The files behind one queue row, and what to call it.
+    struct InputGroup {
+        let urls: [URL]
+        /// nil names the row after its only file.
+        let name: String?
+    }
+
+    static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "tif", "tiff", "bmp", "webp"]
+
+    /// Page order, not dictionary order: plain `<` sorts page10 before page2,
+    /// which for a merged folder of scans would silently reorder the music.
+    private static func inPageOrder(_ a: URL, _ b: URL) -> Bool {
+        a.path.compare(b.path, options: .numeric) == .orderedAscending
+    }
+
+    /// Turns one dropped item into queue rows.
+    ///
+    /// A PDF is a row on its own. Images are grouped by the folder holding
+    /// them, because that is a grouping the user has already made — guessing
+    /// from a drag's timing or from file names would sooner or later bind two
+    /// unrelated photographs into one nonsense score.
+    private static func expandToGroups(_ url: URL, mergeImages: Bool) -> [InputGroup] {
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) else {
             return []
         }
         if !isDirectory.boolValue {
-            return url.pathExtension.lowercased() == "pdf" ? [url] : []
+            let suffix = url.pathExtension.lowercased()
+            guard suffix == "pdf" || imageExtensions.contains(suffix) else { return [] }
+            return [InputGroup(urls: [url], name: nil)]
         }
+
         let enumerator = FileManager.default.enumerator(
             at: url,
             includingPropertiesForKeys: nil,
             options: [.skipsHiddenFiles, .skipsPackageDescendants]
         )
-        let found = enumerator?.compactMap { $0 as? URL }
-            .filter { $0.pathExtension.lowercased() == "pdf" } ?? []
-        return found.sorted { $0.path < $1.path }
+        let found = (enumerator?.compactMap { $0 as? URL } ?? []).sorted(by: inPageOrder)
+
+        var groups: [InputGroup] = []
+        var imagesByFolder: [URL: [URL]] = [:]
+        for file in found {
+            let suffix = file.pathExtension.lowercased()
+            if suffix == "pdf" {
+                groups.append(InputGroup(urls: [file], name: nil))
+            } else if imageExtensions.contains(suffix) {
+                imagesByFolder[file.deletingLastPathComponent(), default: []].append(file)
+            }
+        }
+
+        for (folder, images) in imagesByFolder.sorted(by: { inPageOrder($0.key, $1.key) }) {
+            if mergeImages, images.count > 1 {
+                groups.append(InputGroup(urls: images, name: folder.lastPathComponent))
+            } else {
+                groups += images.map { InputGroup(urls: [$0], name: nil) }
+            }
+        }
+        return groups
     }
 
     // MARK: - Conversion
@@ -170,7 +213,7 @@ final class AppModel {
         batch.first?.state = .preparing
         for job in batch { job.engine = engine }
         let queued = batch
-        let payload = batch.map { (id: $0.id, url: $0.url) }
+        let payload = batch.map { (id: $0.id, name: $0.name, urls: $0.urls) }
         let options = settings.workerOptions(engine: engine)
 
         Task {
@@ -312,9 +355,9 @@ final class AppModel {
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = true
-        panel.allowedContentTypes = [.pdf, .folder]
+        panel.allowedContentTypes = [.pdf, .png, .jpeg, .tiff, .bmp, .webP, .folder]
         panel.prompt = String(localized: "Add")
-        panel.message = String(localized: "Choose the PDF scores to convert — a whole folder works too")
+        panel.message = String(localized: "Choose the scores to convert — a whole folder works too")
         if panel.runModal() == .OK {
             add(urls: panel.urls)
         }

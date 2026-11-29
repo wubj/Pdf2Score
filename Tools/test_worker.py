@@ -6,6 +6,7 @@ Run with the project's venv python:  make test
 
 from __future__ import annotations
 
+import glob
 import json
 import os
 import subprocess
@@ -170,7 +171,7 @@ def test_worker_end_to_end() -> None:
 
     with tempfile.TemporaryDirectory() as out_dir:
         spec = {
-            "jobs": [{"id": f"J{i}", "pdf": p} for i, p in enumerate(pdfs)],
+            "jobs": [{"id": f"J{i}", "inputs": [p]} for i, p in enumerate(pdfs)],
             "options": {"outputDir": out_dir, "dpi": 300, "merge": True},
         }
         result = subprocess.run(
@@ -260,7 +261,7 @@ def test_audiveris_engine() -> None:
 
     with tempfile.TemporaryDirectory() as out_dir:
         spec = {
-            "jobs": [{"id": "A", "pdf": pdf}],
+            "jobs": [{"id": "A", "inputs": [pdf]}],
             "options": {
                 "engine": "audiveris",
                 "audiverisPath": launcher,
@@ -308,7 +309,7 @@ def test_keep_musicxml() -> None:
     for engine, path in engines:
         with tempfile.TemporaryDirectory() as out_dir:
             spec = {
-                "jobs": [{"id": "K", "pdf": pdf}],
+                "jobs": [{"id": "K", "inputs": [pdf]}],
                 "options": {
                     "engine": engine,
                     "audiverisPath": path,
@@ -335,12 +336,106 @@ def test_keep_musicxml() -> None:
                 )
 
 
+def _render_sample_images(target: str) -> list[str]:
+    """Pages of multi_page.pdf as PNGs, named so that a dictionary sort would
+    get them wrong (page_2 before page_10) if there were ten of them."""
+    import cv2
+    import numpy as np
+    import pypdfium2 as pdfium
+
+    os.makedirs(target, exist_ok=True)
+    paths = []
+    pdf = pdfium.PdfDocument(os.path.join(SAMPLES, "multi_page.pdf"))
+    try:
+        for index, page in enumerate(pdf, start=1):
+            rgb = np.array(page.render(scale=300 / 72).to_pil().convert("RGB"))
+            path = os.path.join(target, f"page_{index}.png")
+            cv2.imwrite(path, cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
+            paths.append(path)
+    finally:
+        pdf.close()
+    return paths
+
+
+def _run_worker(spec: dict) -> list[dict]:
+    result = subprocess.run(
+        [sys.executable, "-u", os.path.join(PYTHON_DIR, "worker.py")],
+        input=json.dumps(spec),
+        capture_output=True,
+        text=True,
+    )
+    return [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+
+
+def test_image_input() -> None:
+    """Images must work on both engines, singly and merged into one score."""
+    with tempfile.TemporaryDirectory() as work:
+        images = _render_sample_images(os.path.join(work, "scan"))
+        if len(images) < 2:
+            print("SKIP  image input (sample has too few pages)")
+            return
+
+        # A single image, homr.
+        out_dir = os.path.join(work, "single")
+        events = _run_worker({
+            "jobs": [{"id": "I1", "inputs": [images[0]], "name": "page_1"}],
+            "options": {"outputDir": out_dir, "dpi": 300, "merge": True},
+        })
+        kinds = [e["event"] for e in events]
+        check("file_error" not in kinds, "image[homr]: single image converted")
+        check(os.path.exists(os.path.join(out_dir, "page_1.mxl")),
+              "image[homr]: single image wrote its .mxl")
+        # homr writes its .musicxml beside whatever file it is handed, so the
+        # source folder must come back untouched.
+        check(not glob.glob(os.path.join(work, "scan", "*.musicxml")),
+              "image[homr]: nothing written beside the source images")
+
+        # A folder of images merged into one score, homr.
+        out_dir = os.path.join(work, "merged")
+        events = _run_worker({
+            "jobs": [{"id": "I2", "inputs": images, "name": "scan"}],
+            "options": {"outputDir": out_dir, "dpi": 300, "merge": True},
+        })
+        done = [e for e in events if e["event"] == "file_done"]
+        check(len(done) == 1, "image[homr]: a folder of images is one job")
+        check(os.path.exists(os.path.join(out_dir, "scan.mxl")),
+              "image[homr]: merged file is named after the folder")
+        starts = [e for e in events if e["event"] == "file_start"]
+        check(bool(starts) and starts[0].get("pages") == len(images),
+              f"image[homr]: all {len(images)} images counted as pages")
+        merged = unpack(os.path.join(out_dir, "scan.mxl"), work, "merged")
+        single = unpack(os.path.join(work, "single", "page_1.mxl"), work, "single")
+        if merged is not None and single is not None:
+            many, one = measure_counts(merged)[0], measure_counts(single)[0]
+            check(many > one,
+                  f"image[homr]: merged score is longer than one page ({many} vs {one})")
+
+        # The same folder through Audiveris, which needs the images bound
+        # into a PDF first or it makes a separate book of each.
+        launcher = find_audiveris()
+        if launcher is None:
+            print("SKIP  image[audiveris] (engine not built)")
+            return
+        out_dir = os.path.join(work, "aud")
+        events = _run_worker({
+            "jobs": [{"id": "I3", "inputs": images, "name": "scan"}],
+            "options": {"outputDir": out_dir, "dpi": 300, "merge": True,
+                        "engine": "audiveris", "audiverisPath": launcher},
+        })
+        kinds = [e["event"] for e in events]
+        check("file_error" not in kinds, "image[audiveris]: folder of images converted")
+        produced = sorted(os.path.basename(f) for f in glob.glob(os.path.join(out_dir, "*")))
+        check(produced == ["scan.mxl"],
+              f"image[audiveris]: one merged .mxl and nothing else ({produced})")
+
+
 def main() -> int:
     test_merge()
     test_title_fallback()
     test_mxl()
     test_worker_end_to_end()
     test_audiveris_engine()
+    test_image_input()
     test_keep_musicxml()
     print()
     if failures:

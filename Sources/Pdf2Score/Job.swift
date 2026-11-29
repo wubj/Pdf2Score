@@ -15,7 +15,10 @@ final class Job: Identifiable {
     }
 
     let id: String
-    let url: URL
+    /// One PDF, or the images of one folder that together make a single score.
+    let urls: [URL]
+    /// The folder's name for a group of images, the file's own otherwise.
+    let name: String
 
     var state: State = .queued
     var pageCount: Int = 0
@@ -27,12 +30,18 @@ final class Job: Identifiable {
     var message: String?
     var log: String = ""
 
-    init(url: URL) {
+    init(urls: [URL], name: String? = nil) {
         self.id = UUID().uuidString
-        self.url = url
+        self.urls = urls
+        self.name = name ?? urls[0].lastPathComponent
     }
 
-    var name: String { url.lastPathComponent }
+    convenience init(url: URL) {
+        self.init(urls: [url])
+    }
+
+    /// Where the output goes and what Finder reveals: the first page's folder.
+    var url: URL { urls[0] }
 
     /// nil while the page count is still unknown, so the UI can show an
     /// indeterminate bar during PDF rendering instead of a bogus 0%.
@@ -52,7 +61,7 @@ final class Job: Identifiable {
         case .preparing:
             return String(localized: "Starting the recognition engine… (the first run after installing can take several minutes)")
         case .running:
-            if pageCount == 0 { return String(localized: "Reading PDF…") }
+            if pageCount == 0 { return String(localized: "Reading pages…") }
             return String(format: String(localized: "Page %d of %d"), max(currentPage, 1), pageCount)
         case .done:
             return String(localized: message == nil ? "Done" : "Done, with warnings")

@@ -13,7 +13,7 @@ struct Pdf2ScoreApp: App {
         }
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("Add PDFs…") { model.chooseFiles() }
+                Button("Add Files…") { model.chooseFiles() }
                     .keyboardShortcut("o")
             }
         }
