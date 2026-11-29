@@ -48,15 +48,15 @@ CARDS = [
     {
         "output": os.path.join("docs", "share.png"),
         "script": "cjk",
-        "tagline": ["把 PDF 樂譜轉成", "MuseScore 打得開的檔案"],
-        "features": "兩個辨識引擎 · 批次轉換 · 全程離線 · 免費開源",
+        "tagline": ["把樂譜轉成", "MuseScore 打得開的檔案"],
+        "features": "PDF 與圖片 · 兩個辨識引擎 · 全程離線 · 免費開源",
         "url": "wubj.github.io/Pdf2Score",
     },
     {
         "output": os.path.join("docs", "share-en.png"),
         "script": "latin",
-        "tagline": ["Turn PDF sheet music into", "files MuseScore can open"],
-        "features": "Two engines · Batch conversion · Fully offline · Open source",
+        "tagline": ["Turn sheet music into", "files MuseScore can open"],
+        "features": "PDFs & images · Two engines · Offline · Open source",
         "url": "wubj.github.io/Pdf2Score/en",
     },
 ]
