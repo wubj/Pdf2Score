@@ -17,6 +17,8 @@ BUNDLE  := build/$(ARCH)/$(APP).app
 DMG     := build/$(APP)-$(LABEL).dmg
 BINDIR   = $(shell swift build -c $(CONFIG) --arch $(ARCH) --show-bin-path)
 VENV     = $$HOME/Library/Application Support/Pdf2Score/venv/bin/python
+# Per-architecture pins; Intel cannot use homr's own onnxruntime extra.
+REQUIREMENTS = Resources/python/requirements$(if $(filter x86_64,$(ARCH)),-x86_64,).txt
 
 # A Python that has Pillow: the built runtime if one exists, otherwise the
 # installed app's venv. Used by the icon and share-image targets.
@@ -38,6 +40,9 @@ help:
 ## Assemble a real, double-clickable .app around the SwiftPM executable.
 ## Includes the self-contained Python runtime when it has been built.
 app: icon
+	@if [ -d "$(RUNTIME)/python" ]; then \
+		./Tools/check_runtime.sh "$(RUNTIME)" "$(REQUIREMENTS)" || exit 1; \
+	fi
 	swift build -c $(CONFIG) --arch $(ARCH)
 	rm -rf "$(BUNDLE)"
 	mkdir -p "$(BUNDLE)/Contents/MacOS" "$(BUNDLE)/Contents/Resources"
