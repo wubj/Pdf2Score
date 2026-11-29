@@ -19,7 +19,12 @@ CACHE="$ROOT/build/cache"
 
 ARCH="${1:-$(uname -m)}"
 case "$ARCH" in
-    arm64)  PBS_TRIPLE="aarch64-apple-darwin"; RUN_AS=() ;;
+    # RUN_AS prefixes every call to the runtime's python. It is `env` rather
+    # than empty for arm64 because macOS ships bash 3.2, where expanding an
+    # empty array under `set -u` is an unbound-variable error — which made a
+    # from-scratch arm64 build fail, unnoticed, for as long as the cached
+    # runtime directory happened to exist.
+    arm64)  PBS_TRIPLE="aarch64-apple-darwin"; RUN_AS=(env) ;;
     x86_64) PBS_TRIPLE="x86_64-apple-darwin";  RUN_AS=(arch -x86_64) ;;
     *) echo "error: unknown architecture '$ARCH' (expected arm64 or x86_64)" >&2; exit 1 ;;
 esac
@@ -56,13 +61,10 @@ PY=("${RUN_AS[@]}" "$RUNTIME/python/bin/python3")
 
 echo "==> installing packages"
 "${PY[@]}" -m pip install --no-cache-dir --upgrade pip
+# The two requirement files differ only in how onnxruntime is obtained; see
+# requirements-x86_64.txt for why Intel cannot use homr's own [cpu] extra.
 if [ "$ARCH" = "x86_64" ]; then
-    # onnxruntime stopped publishing macOS x86_64 wheels after 1.23.2, while
-    # homr 0.7.0 pins >= 1.24.1. homr only calls long-stable onnxruntime APIs
-    # (InferenceSession, OrtValue, set_default_logger_severity, preload_dlls),
-    # so install homr without resolving its pin and supply the last Intel build.
     "${PY[@]}" -m pip install --no-cache-dir -r "$ROOT/Resources/python/requirements-x86_64.txt"
-    "${PY[@]}" -m pip install --no-cache-dir --no-deps homr==0.7.0
 else
     "${PY[@]}" -m pip install --no-cache-dir -r "$ROOT/Resources/python/requirements.txt"
 fi

@@ -1,4 +1,8 @@
 # Pinned: worker.py calls homr's internal API (homr.main.process_image,
 # homr.autocrop.autocrop), which changes between releases.
-homr==0.7.0
+#
+# The [cpu] extra is what pulls in onnxruntime: from 0.7.1 it is an optional
+# dependency, so a plain "homr" installs no runtime at all and every model
+# load fails.
+homr[cpu]==0.7.1
 pypdfium2>=4,<6

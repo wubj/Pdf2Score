@@ -43,7 +43,6 @@ Events (one JSON object per line on the event channel):
 
 from __future__ import annotations
 
-import concurrent.futures as futures
 import glob
 import json
 import os
@@ -96,23 +95,6 @@ from homr.autocrop import autocrop  # noqa: E402
 from homr.main import ProcessingConfig, process_image  # noqa: E402
 from homr.music_xml_generator import XmlGeneratorArguments  # noqa: E402
 from homr.onnx_providers import coreml_available, cuda_available  # noqa: E402
-import homr.main as homr_main  # noqa: E402
-
-
-def _skip_title_detection(_debug: Any, _staff: Any) -> "futures.Future[str]":
-    """homr runs OCR over the top of every page to guess the title.
-
-    It was wrong on every score we tested, and the file name — which the title
-    fixup falls back to — is both more accurate and free. Skipping it also drops
-    the OCR model files from the bundle entirely.
-    """
-    result: futures.Future[str] = futures.Future()
-    result.set_result("")
-    return result
-
-
-homr_main.detect_title = _skip_title_detection
-
 from musicxml_merge import MergeMismatch, ensure_title, merge_pages  # noqa: E402
 from mxl import write_mxl  # noqa: E402
 
@@ -465,15 +447,23 @@ def build_config(options: dict[str, Any]) -> tuple[ProcessingConfig, XmlGenerato
         f"coreml={coreml} coreml_encoder={coreml_encoder}"
     )
 
+    # Named rather than positional: homr adds fields between releases, and a
+    # positional list silently shifts every value along when it does.
     config = ProcessingConfig(
-        False,  # enable_debug
-        False,  # enable_cache
-        False,  # write_staff_positions
-        False,  # read_staff_positions
-        -1,  # selected_staff
-        transformer_use_gpu,
-        segnet_use_gpu,
-        coreml_encoder,
+        enable_debug=False,
+        enable_cache=False,
+        write_staff_positions=False,
+        read_staff_positions=False,
+        selected_staff=-1,
+        transformer_use_gpu=transformer_use_gpu,
+        segnet_use_gpu=segnet_use_gpu,
+        coreml_encoder=coreml_encoder,
+        # homr OCRs the top of every page to guess a title, and it was wrong on
+        # every score tested here; the file name it falls back to is both more
+        # accurate and free. Turning it off also keeps the OCR models out of
+        # the bundle. Until 0.7.1 this had to be done by replacing
+        # homr.main.detect_title, which no longer exists.
+        title_detection=False,
     )
     xml_args = XmlGeneratorArguments(
         bool(options.get("largePage")),
