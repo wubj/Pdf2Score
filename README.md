@@ -2,8 +2,8 @@
 
 # Pdf2Score
 
-**Turn PDF sheet music into files MuseScore can open.** Drag in a stack of PDFs,
-get a `.mxl` for each one. Two recognition engines, switchable per batch. Runs
+**Turn PDFs and photographs of sheet music into files MuseScore can open.**
+Drag in a stack, get a `.mxl` for each one. Two recognition engines, switchable per batch. Runs
 entirely on your Mac — no account, no network, nothing uploaded.
 
 繁體中文說明在下半部 · [User guide](https://wubj.github.io/Pdf2Score/en/) · [使用指南](https://wubj.github.io/Pdf2Score/)
@@ -26,8 +26,11 @@ The [illustrated guide](https://wubj.github.io/Pdf2Score/en/) walks through it.
 
 ## What it does
 
-- Drag in any number of PDFs, or a whole folder — it finds the PDFs inside.
-- Each PDF becomes one `.mxl` (compressed MusicXML) next to the original, or in
+- Drag in PDFs, or images from a scanner or camera (PNG, JPG, TIFF, BMP, WebP).
+  A whole folder works too — the images in one folder are merged, in file-name
+  order, into a single score. HEIC is not read.
+- Conversion starts as soon as files are added; no button to press.
+- Each score becomes one `.mxl` (compressed MusicXML) next to the original, or in
   a folder you choose. Multi-page scores are stitched into a single piece.
 - **Two engines, switched from the toolbar.** They fail differently, so trying
   the other one is the most useful thing to do with a bad result:
@@ -97,7 +100,7 @@ component and its license.
 
 # Pdf2Score（繁體中文）
 
-**把 PDF 樂譜轉成 MuseScore 打得開的檔案。** 拖一批 PDF 進去，每份產生一個
+**把 PDF 或圖片樂譜轉成 MuseScore 打得開的檔案。** 拖一批進去，每份產生一個
 `.mxl`。內建兩個辨識引擎可隨時切換。全部在你自己的 Mac 上跑——不用註冊、
 不需網路、樂譜不會上傳到任何地方。
 
@@ -117,8 +120,10 @@ App 只有 ad-hoc 簽章、**沒有經過 Apple 公證**，所以第一次開啟
 
 ## 能做什麼
 
-- 一次拖幾個 PDF 都可以，拖整個資料夾也行——它會自己找出裡面的 PDF。
-- 每份 PDF 產生一個 `.mxl`，放在原檔旁邊或你指定的資料夾。多頁的曲子會自動
+- 可以拖 PDF，也可以拖掃描或拍照的圖片（PNG、JPG、TIFF、BMP、WebP）。拖整個
+  資料夾也行——同一個資料夾裡的圖片會依檔名順序合併成一份樂譜。不支援 HEIC。
+- 檔案放進去就自動開始轉換，不用按按鈕。
+- 每份樂譜產生一個 `.mxl`，放在原檔旁邊或你指定的資料夾。多頁的曲子會自動
   接成完整一份。
 - **兩個引擎，在工具列直接切換。** 它們的失敗方式不同，所以結果不理想時
   換另一個再試，通常比調任何設定有效：

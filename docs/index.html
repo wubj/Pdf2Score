@@ -467,8 +467,8 @@
       </div>
     </div>
     <p class="standfirst">
-      把 PDF 樂譜轉成 MuseScore 打得開的檔案。整份 PDF 拖進去，
-      每一頁自動辨識，多頁的曲子會接成一份完整的譜。
+      把 PDF 或圖片樂譜轉成 MuseScore 打得開的檔案。拖進去就自己開始辨識，
+      多頁的曲子會接成一份完整的譜。
     </p>
     <svg class="stave" viewBox="0 0 700 30" preserveAspectRatio="none" aria-hidden="true">
       <g stroke-width="1" style="stroke: var(--rule)">
@@ -658,7 +658,7 @@
         <div class="bar-number">4</div>
         <div class="step-body">
           <h3>裝好了</h3>
-          <p>App 開起來就是一個空白視窗，等你把 PDF 丟進去。不用做任何設定，
+          <p>App 開起來就是一個空白視窗，等你把樂譜丟進去。不用做任何設定，
              不用登入，也不用等下載——需要的東西都已經包在裡面了。</p>
         </div>
       </li>
@@ -726,26 +726,29 @@
         <!-- status bar -->
         <path d="M20 282 h620" style="stroke: var(--rule)"></path>
         <text x="40" y="299" font-size="12" style="font-family: var(--body); fill: var(--muted)">共 3 個檔案・完成 1</text>
-        <text x="620" y="299" text-anchor="end" font-size="12" style="font-family: var(--body); fill: var(--muted)">輸出到 PDF 所在資料夾</text>
+        <text x="620" y="299" text-anchor="end" font-size="12" style="font-family: var(--body); fill: var(--muted)">輸出到原始檔所在資料夾</text>
       </svg>
-      <figcaption>主視窗。工具列中間就是辨識引擎切換鈕，每一列是一份 PDF，進度按頁計算，完成後右側顯示是哪個引擎轉的。</figcaption>
+      <figcaption>主視窗。工具列中間就是辨識引擎切換鈕，每一列是一份樂譜，進度按頁計算，完成後右側顯示是哪個引擎轉的。</figcaption>
     </figure>
 
     <div class="cards" style="margin-top: 26px;">
       <div class="card">
-        <h3>把 PDF 拖進視窗</h3>
-        <p>一次拖幾個都可以，拖<strong>整個資料夾</strong>也行——它會自動找出裡面所有的 PDF。
-           也可以按工具列的「加入 PDF」用選的。</p>
+        <h3>把樂譜拖進視窗</h3>
+        <p>PDF 可以，掃描或拍照的<strong>圖片</strong>（PNG、JPG、TIFF…）也可以。
+           拖<strong>整個資料夾</strong>也行——它會找出裡面所有的樂譜，而同一個資料夾裡的
+           圖片會<strong>依檔名順序合併成一份</strong>。也可以按工具列的「加入檔案」用選的。</p>
       </div>
       <div class="card">
-        <h3>按「開始轉換」</h3>
-        <p>Apple Silicon 一頁大約 5 秒（Audiveris 引擎約 15 秒），Intel 機型會再慢一些。
+        <h3>它會自己開始</h3>
+        <p>檔案一放進去就開始轉換，不用按任何按鈕。
+           想自己控制開始時機，可以到「設定 →「轉換」把它關掉。
+           Apple Silicon 一頁大約 5 秒（Audiveris 引擎約 15 秒），Intel 機型會再慢一些。
            跑的時候可以隨時按「停止」。
            某一份檔案失敗不會影響其他份，那一列會標成紅色，其餘照常跑完。</p>
       </div>
       <div class="card">
         <h3>用 MuseScore 打開結果</h3>
-        <p>每份 PDF 會在<strong>它原本所在的資料夾</strong>產生一個同名的
+        <p>每份樂譜會在<strong>它原本所在的資料夾</strong>產生一個同名的
            <code>.mxl</code> 檔。雙擊就會用 MuseScore 開啟。
            在那一列按右鍵可以選「在 Finder 中顯示」。</p>
       </div>
@@ -770,7 +773,7 @@
         <h3>怎麼換</h3>
         <p>視窗<strong>右上角「開始轉換」旁邊</strong>就是引擎切換鈕，轉換前直接選。</p>
         <p>已經轉完的檔案，在清單上那一列<strong>按右鍵 →「改用 ⋯ 重新辨識」</strong>，
-           會用另一個引擎重跑同一份 PDF、另外產生一個檔案，兩份可以直接比較。</p>
+           會用另一個引擎重跑同一份樂譜、另外產生一個檔案，兩份可以直接比較。</p>
       </div>
     </div>
     <p style="margin-top: 18px;">沒有哪一個永遠比較好。同一份譜兩個引擎的結果可能差一兩個小節，
@@ -792,7 +795,7 @@
     <div class="cards">
       <div class="card">
         <h3>存放位置</h3>
-        <p>預設放在來源 PDF 旁邊。想把所有結果集中在一個資料夾，改成「指定資料夾」。</p>
+        <p>預設放在原始檔旁邊。想把所有結果集中在一個資料夾，改成「指定資料夾」。</p>
       </div>
       <div class="card">
         <h3>用 Apple GPU 加速</h3>
@@ -805,8 +808,9 @@
            趕時間可以用 200 dpi。</p>
       </div>
       <div class="card">
-        <h3>把多頁 PDF 合併成單一檔案</h3>
-        <p>預設開啟，一份 PDF 出一個檔。如果某一頁的聲部結構跟其他頁對不起來，
+        <h3>把多頁樂譜合併成單一檔案</h3>
+        <p>預設開啟，一份樂譜出一個檔。這個設定也決定同一個資料夾裡的圖片
+           要合併成一份、還是各自一份。如果某一頁的聲部結構跟其他頁對不起來，
            它會自動改成一頁一個檔並在清單上標示，不會硬接出一份錯的譜。</p>
       </div>
     </div>
@@ -840,7 +844,9 @@
       <div class="answer">
         <p>點那一列，下面的「處理紀錄」會展開，寫著失敗原因。最常見的兩種：</p>
         <p><strong>找不到任何音符</strong>——這一頁可能是封面、目次、歌詞頁，或者掃描太淡。
-           <strong>整份都失敗</strong>——確認這份 PDF 真的是樂譜，而不是掃描成純圖片後又被壓縮得太模糊的版本。</p>
+           <strong>整份都失敗</strong>——確認這份檔案真的是樂譜，而不是壓縮得太模糊的掃描件。
+           圖片也要確認格式支援（PNG、JPG、JPEG、TIFF、BMP、WebP；iPhone 預設的 HEIC 不支援，
+           可以先用「預覽程式」另存成 PNG）。</p>
         <p>可以試著把解析度調到 400 dpi 再跑一次。</p>
       </div>
     </details>
@@ -857,7 +863,7 @@
     <details>
       <summary>轉出來的譜錯很多</summary>
       <div class="answer">
-        <p>先看原始 PDF 的品質。如果是拍照或低解析度掃描，先想辦法拿到更清楚的版本，
+        <p>先看原始檔的品質。如果是拍照或低解析度掃描，先想辦法拿到更清楚的版本，
            效果差很多。歪斜的掃描件也可以先用預覽程式轉正再丟進來。</p>
         <p>如果原檔已經很清楚但結果還是不好，那就是這份譜的複雜度超出目前辨識引擎的能力了。</p>
       </div>

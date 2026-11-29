@@ -9,8 +9,8 @@
       </div>
     </div>
     <p class="standfirst">
-      Turn PDF sheet music into files MuseScore can open. Drag a PDF in,
-      every page is recognised, and multi-page scores are stitched into one piece.
+      Turn PDFs and photographs of sheet music into files MuseScore can open.
+      Drop one in and it starts by itself; multi-page scores are stitched into one piece.
     </p>
     <svg class="stave" viewBox="0 0 700 30" preserveAspectRatio="none" aria-hidden="true">
       <g stroke="var(--rule)" stroke-width="1">
@@ -264,28 +264,32 @@
 
         <path d="M20 282 h620" stroke="var(--rule)"></path>
         <text x="40" y="299" font-family="var(--body)" font-size="12" fill="var(--muted)">3 files · 1 done</text>
-        <text x="620" y="299" text-anchor="end" font-family="var(--body)" font-size="12" fill="var(--muted)">Saving next to each PDF</text>
+        <text x="620" y="299" text-anchor="end" font-family="var(--body)" font-size="12" fill="var(--muted)">Saving next to each original</text>
       </svg>
-      <figcaption>The main window. The engine switch sits in the middle of the toolbar; each row is one PDF, progress counts pages, and a finished row shows which engine produced it.</figcaption>
+      <figcaption>The main window. The engine switch sits in the middle of the toolbar; each row is one score, progress counts pages, and a finished row shows which engine produced it.</figcaption>
     </figure>
 
     <div class="cards" style="margin-top: 26px;">
       <div class="card">
-        <h3>Drag PDFs into the window</h3>
-        <p>As many at once as you like, or <strong>a whole folder</strong> — it finds
-           every PDF inside. The Add PDFs button in the toolbar does the same thing.</p>
+        <h3>Drag scores into the window</h3>
+        <p>PDFs, or <strong>images</strong> from a scanner or a camera (PNG, JPG, TIFF…).
+           A <strong>whole folder</strong> works too — it finds every score inside, and the
+           images in one folder are <strong>merged in file-name order into a single score</strong>.
+           The Add Files button in the toolbar does the same thing.</p>
       </div>
       <div class="card">
-        <h3>Press Convert</h3>
-        <p>About 5 seconds per page on Apple Silicon (around 15 with Audiveris);
+        <h3>It starts on its own</h3>
+        <p>Conversion begins as soon as files are added — there is no button to press.
+           To decide for yourself when it starts, turn that off under Settings &rarr; Converting.
+           About 5 seconds per page on Apple Silicon (around 15 with Audiveris);
            Intel Macs are slower again. You can press Stop at any time.
            One file failing does not affect the others — that row turns red and the
            rest carry on.</p>
       </div>
       <div class="card">
         <h3>Open the result in MuseScore</h3>
-        <p>Each PDF produces an <code>.mxl</code> of the same name
-           <strong>in the folder the PDF came from</strong>. Double-click it to open
+        <p>Each score produces an <code>.mxl</code> of the same name
+           <strong>in the folder it came from</strong>. Double-click it to open
            it in MuseScore, or right-click the row and choose Show in Finder.</p>
       </div>
     </div>
@@ -311,7 +315,7 @@
         <p>The engine switch is in the toolbar, <strong>right next to Convert</strong>.
            Pick one before converting.</p>
         <p>For a file that has already been converted, <strong>right-click its row →
-           Re-recognise with …</strong>. That runs the same PDF through the other
+           Re-recognise with …</strong>. That runs the same score through the other
            engine and writes a second file, so you can compare them.</p>
       </div>
     </div>
@@ -336,7 +340,7 @@
     <div class="cards">
       <div class="card">
         <h3>Location</h3>
-        <p>By default results land next to the source PDF. To collect everything in
+        <p>By default results land next to the original file. To collect everything in
            one place, switch to “A folder I choose”.</p>
       </div>
       <div class="card">
@@ -350,8 +354,9 @@
            it better, at the cost of speed; 200 dpi is faster when you are in a hurry.</p>
       </div>
       <div class="card">
-        <h3>Merge multi-page PDFs</h3>
-        <p>On by default: one PDF, one file. If a page's part layout does not line up
+        <h3>Merge multi-page scores</h3>
+        <p>On by default: one score, one file. It also decides whether a folder of images
+           becomes one score or one each. If a page's part layout does not line up
            with the others, it writes the pages out separately and flags the row rather
            than forcing together a score that would be wrong.</p>
       </div>
@@ -390,8 +395,10 @@
            The two common ones:</p>
         <p><strong>No noteheads found</strong> — the page may be a cover, a table of
            contents or a lyrics page, or the scan may be too faint.
-           <strong>The whole file failed</strong> — check the PDF really is sheet music
-           and not a heavily compressed image scan.</p>
+           <strong>The whole file failed</strong> — check the file really is sheet music
+           and not a heavily compressed image scan. For images, check the format is one of
+           PNG, JPG, JPEG, TIFF, BMP or WebP; the HEIC an iPhone shoots by default is not
+           read, so save a copy as PNG from Preview first.</p>
         <p>Trying again at 400 dpi is worth a shot.</p>
       </div>
     </details>
@@ -410,7 +417,7 @@
     <details>
       <summary>The result has a lot of errors</summary>
       <div class="answer">
-        <p>Start with the quality of the PDF. A photograph or a low-resolution scan
+        <p>Start with the quality of the original. A photograph or a low-resolution scan
            makes a large difference — get a cleaner copy if you can. Skewed scans can be
            straightened in Preview first.</p>
         <p>If the original is already clean and the result is still poor, that score is
